@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piyrush - Trading Platform</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">📊</span>
+                    <span class="logo-text">Piyrush</span>
+                </div>
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Sembol ara... (BTC, EURUSD, AAPL)">
+                    <button class="search-btn">🔍</button>
+                </div>
+                <div class="header-controls">
+                    <button class="theme-toggle" id="themeToggle">🌙</button>
+                    <button class="notifications">🔔</button>
+                    <button class="settings">⚙️</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-sections">
+                    <!-- Favoriler -->
+                    <div class="sidebar-section">
+                        <h3 class="section-title">⭐ Favoriler</h3>
+                        <div class="symbol-list" id="favoritesList">
+                            <div class="symbol-item active" data-symbol="BTCUSD">
+                                <span class="symbol-name">BTC/USD</span>
+                                <span class="symbol-price">$45,230</span>
+                            </div>
+                            <div class="symbol-item" data-symbol="EURUSD">
+                                <span class="symbol-name">EUR/USD</span>
+                                <span class="symbol-price">1.0950</span>
+                            </div>
+                            <div class="symbol-item" data-symbol="AAPL">
+                                <span class="symbol-name">AAPL</span>
+                                <span class="symbol-price">$195.45</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kategoriler -->
+                    <div class="sidebar-section">
+                        <h3 class="section-title">📂 Kategoriler</h3>
+                        <div class="category-list">
+                            <button class="category-btn active" data-category="all">Tümü</button>
+                            <button class="category-btn" data-category="crypto">🪙 Kripto</button>
+                            <button class="category-btn" data-category="forex">💱 Döviz</button>
+                            <button class="category-btn" data-category="stocks">📈 Hisse</button>
+                            <button class="category-btn" data-category="commodities">⛽ Emtia</button>
+                        </div>
+                    </div>
+
+                    <!-- Market Özeti -->
+                    <div class="sidebar-section">
+                        <h3 class="section-title">📊 Market Özeti</h3>
+                        <div class="market-summary" id="marketSummary">
+                            <div class="market-item">
+                                <span>Kripto Market Cap</span>
+                                <span class="value">$2.1T</span>
+                            </div>
+                            <div class="market-item">
+                                <span>Volatilite İndeksi</span>
+                                <span class="value">15.23</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Chart Area -->
+            <main class="chart-area">
+                <!-- Chart Toolbar -->
+                <div class="chart-toolbar">
+                    <div class="toolbar-left">
+                        <div class="symbol-info">
+                            <h2 id="symbolName">Bitcoin</h2>
+                            <p id="symbolCode">BTCUSD</p>
+                        </div>
+                        <div class="price-info">
+                            <span class="current-price" id="currentPrice">$45,230</span>
+                            <span class="price-change positive" id="priceChange">+2.45% (+1,050)</span>
+                        </div>
+                    </div>
+                    <div class="toolbar-right">
+                        <!-- Zaman Aralığı -->
+                        <div class="timeframe-selector">
+                            <button class="timeframe-btn" data-timeframe="1m">1m</button>
+                            <button class="timeframe-btn" data-timeframe="5m">5m</button>
+                            <button class="timeframe-btn" data-timeframe="15m">15m</button>
+                            <button class="timeframe-btn" data-timeframe="1h">1h</button>
+                            <button class="timeframe-btn" data-timeframe="4h">4h</button>
+                            <button class="timeframe-btn active" data-timeframe="1d">1D</button>
+                            <button class="timeframe-btn" data-timeframe="1w">1W</button>
+                            <button class="timeframe-btn" data-timeframe="1m-range">1M</button>
+                        </div>
+
+                        <!-- Grafik Tipleri -->
+                        <div class="chart-type-selector">
+                            <button class="chart-type-btn active" data-chart-type="candlestick">🕯️</button>
+                            <button class="chart-type-btn" data-chart-type="line">📈</button>
+                            <button class="chart-type-btn" data-chart-type="bar">📊</button>
+                        </div>
+
+                        <!-- Araçlar -->
+                        <button class="tool-btn" id="drawingTools">✏️ Araçlar</button>
+                        <button class="tool-btn" id="indicators">📐 Göstergeler</button>
+                        <button class="tool-btn fullscreen-btn">⛶</button>
+                    </div>
+                </div>
+
+                <!-- Grafik Container -->
+                <div class="chart-container">
+                    <canvas id="priceChart"></canvas>
+                </div>
+
+                <!-- İndikatör Paneli -->
+                <div class="indicators-panel">
+                    <h3>Teknik Göstergeler</h3>
+                    <div class="indicators-grid">
+                        <div class="indicator-item">
+                            <label>
+                                <input type="checkbox" class="indicator-checkbox" data-indicator="sma">
+                                <span>SMA (20)</span>
+                            </label>
+                        </div>
+                        <div class="indicator-item">
+                            <label>
+                                <input type="checkbox" class="indicator-checkbox" data-indicator="ema">
+                                <span>EMA (50)</span>
+                            </label>
+                        </div>
+                        <div class="indicator-item">
+                            <label>
+                                <input type="checkbox" class="indicator-checkbox" data-indicator="rsi">
+                                <span>RSI</span>
+                            </label>
+                        </div>
+                        <div class="indicator-item">
+                            <label>
+                                <input type="checkbox" class="indicator-checkbox" data-indicator="macd">
+                                <span>MACD</span>
+                            </label>
+                        </div>
+                        <div class="indicator-item">
+                            <label>
+                                <input type="checkbox" class="indicator-checkbox" data-indicator="bollinger">
+                                <span>Bollinger Bands</span>
+                            </label>
+                        </div>
+                        <div class="indicator-item">
+                            <label>
+                                <input type="checkbox" class="indicator-checkbox" data-indicator="stochastic">
+                                <span>Stochastic</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Sidebar - Details -->
+            <aside class="right-sidebar">
+                <!-- Özet Bilgiler -->
+                <div class="details-section">
+                    <h3>Özet</h3>
+                    <div class="details-content">
+                        <div class="detail-item">
+                            <span class="label">Açılış:</span>
+                            <span class="value" id="openPrice">$44,180</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Yüksek:</span>
+                            <span class="value" id="highPrice">$46,050</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Düşük:</span>
+                            <span class="value" id="lowPrice">$43,920</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Hacim:</span>
+                            <span class="value" id="volume">$28.5B</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Pazar Değeri:</span>
+                            <span class="value" id="marketCap">$880B</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Haber ve Etkinlikler -->
+                <div class="details-section">
+                    <h3>📰 Haberler</h3>
+                    <div class="news-list" id="newsList">
+                        <div class="news-item">
+                            <span class="news-title">Fed Faiz Kararı Bekleniyor</span>
+                            <span class="news-time">2 saat önce</span>
+                        </div>
+                        <div class="news-item">
+                            <span class="news-title">BTC ATH'ya Yaklaşıyor</span>
+                            <span class="news-time">4 saat önce</span>
+                        </div>
+                        <div class="news-item">
+                            <span class="news-title">Ethereum Upgrade Başarılı</span>
+                            <span class="news-time">6 saat önce</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Portföy Widget -->
+                <div class="details-section">
+                    <h3>💼 Portföyüm</h3>
+                    <div class="portfolio-summary">
+                        <div class="portfolio-item">
+                            <span>0.5 BTC</span>
+                            <span class="portfolio-value">$22,615</span>
+                        </div>
+                        <div class="portfolio-item">
+                            <span>10 ETH</span>
+                            <span class="portfolio-value">$15,430</span>
+                        </div>
+                        <div class="portfolio-total">
+                            <strong>Toplam Değer:</strong>
+                            <strong>$38,045</strong>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Modal - Göstergeler -->
+    <div class="modal" id="indicatorModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Teknik Göstergeler</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Göstergeler burada listelenecek -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal - Araçlar -->
+    <div class="modal" id="toolsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Çizim Araçları</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <button class="drawing-tool" data-tool="line">📏 Çizgi</button>
+                <button class="drawing-tool" data-tool="rectangle">⬜ Dikdörtgen</button>
+                <button class="drawing-tool" data-tool="circle">⭕ Çember</button>
+                <button class="drawing-tool" data-tool="trend">📈 Trend Çizgisi</button>
+                <button class="drawing-tool" data-tool="fibonnaci">🔢 Fibonacci</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
